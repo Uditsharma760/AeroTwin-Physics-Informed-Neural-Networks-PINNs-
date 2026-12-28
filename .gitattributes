@@ -1,0 +1,9 @@
+*.py text eol=lf
+*.jsx text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.pt binary
