@@ -48,3 +48,20 @@ The fit excludes **all** observations and initial samples with span $0.60\le z\l
 The numerical check uses a tolerance of 10⁻¹⁰. Adding a spurious 0.1t term produces a residual of 0.1 in the negative control. The synthetic generator belongs to the fitted function family. That strong prior explains the small temperature error. A vanishing residual alone cannot establish accuracy, and these scores are not a head-to-head comparison with the earlier PINN under a different training split.
 
 See [model and audit](../aerotwin/audit.py), [fitted parameters](../results/week3.json) and [tests](../tests/test_audit.py).
+
+## Independent finite-difference check · 30 December
+
+Run `python -m aerotwin.finite_difference` from the repository root. It loads the saved double-precision HeatRBF weights and evaluates the field with gradients disabled. No reference temperatures enter the calculation.
+
+The check starts with the same 4,096 held-out points. A centred stencil needs samples on both sides of its centre along each Cartesian axis and in normalized time. Near a face, a displaced point can leave the twisted blade. We project each neighbour onto the local chord at its own span and check both curved faces, the withheld band and the time interval. This leaves **3,277 common centres** for all four step sizes.
+
+For each centre, the time derivative uses the difference of the two time samples divided by $2h$. The Laplacian sums the three spatial second differences, each divided by $h^2$. The table reports the normalized residual $D_t\theta-\alpha\Delta_h\theta$. The order estimate is $\log_2(\mathrm{RMS}_{2h}/\mathrm{RMS}_h)$.
+
+| Step $h$ | RMS residual | Maximum absolute residual | Observed order |
+| ---: | ---: | ---: | ---: |
+| 0.0040 | 2.37422e-5 | 1.27483e-4 | — |
+| 0.0020 | 5.93577e-6 | 3.18722e-5 | 1.99995 |
+| 0.0010 | 1.48396e-6 | 7.96813e-6 | 1.99999 |
+| 0.0005 | 3.70990e-7 | 1.99201e-6 | 1.99999 |
+
+Halving the step reduced RMS residual by about four each time, consistent with second-order truncation error. This is an independent numerical check of the derivatives on the interior subset. The analytical proof above establishes the continuous identity. The [regression tests](../tests/test_finite_difference.py) also check a quadratic solution with known derivatives and detect a deliberately added time drift of $0.1t$.

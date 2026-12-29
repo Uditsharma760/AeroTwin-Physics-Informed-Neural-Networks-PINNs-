@@ -4,6 +4,8 @@
 
 I trained a constrained heat model using 585 initial samples and 54 noisy synthetic sensor readings. I excluded the blade region from 60% to 85% span from the fit. The analytical derivation shows why the constrained model obeys the constant-diffusivity heat equation even in that region. At 4,096 independent points inside it, the temperature RMSE was 0.03874 °C and the largest absolute normalized PDE residual was 3.33 × 10⁻¹⁶. The residual measures consistency with the equation. The temperature error measures agreement with the synthetic reference, which belongs to the same function family as the model.
 
+I independently checked the heat equation using centred finite differences at 3,277 held-out points. Halving the step size three times reduced the RMS residual from 2.37 × 10⁻⁵ to 3.71 × 10⁻⁷, consistent with second-order convergence.
+
 The viewer computes predictions at 5,472 vertices. WebGL interpolates temperature across each triangle before mapping it to a fixed 380–880 °C colour scale. The legend uses the same eight colours. A fallback without WebGL uses a single average colour per face. Tests check all 41 frames for out-of-range values in both models.
 
 [Derivation and limits](Physics-audit.md) · [Learned weights and metrics](../results/week3.json) · [Colour tests](../frontend/thermal.test.mjs)
