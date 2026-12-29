@@ -1,0 +1,21 @@
+# Week 3 · Physics audit and rendering check
+
+## Review draft
+
+I trained a constrained heat model using 585 initial samples and 54 noisy synthetic sensor readings. I excluded the blade region from 60% to 85% span from the fit. The analytical derivation shows why the constrained model obeys the constant-diffusivity heat equation even in that region. At 4,096 independent points inside it, the temperature RMSE was 0.03874 °C and the largest absolute normalized PDE residual was 3.33 × 10⁻¹⁶. The residual measures consistency with the equation. The temperature error measures agreement with the synthetic reference, which belongs to the same function family as the model.
+
+The viewer computes predictions at 5,472 vertices. WebGL interpolates temperature across each triangle before mapping it to a fixed 380–880 °C colour scale. The legend uses the same eight colours. A fallback without WebGL uses a single average colour per face. Tests check all 41 frames for out-of-range values in both models.
+
+[Derivation and limits](Physics-audit.md) · [Learned weights and metrics](../results/week3.json) · [Colour tests](../frontend/thermal.test.mjs)
+
+## Development plan
+
+| Date | Work | Check |
+| --- | --- | --- |
+| 29 Dec 2026 | Train HeatRBF, prove the identity and connect the heatmap | Blind residual, temperature error and frame coverage |
+| 30 Dec | Independently approximate the PDE derivatives | Step-size convergence |
+| 31 Dec | Break down errors by time and span | Locate the worst prediction |
+| 1 Jan 2027 | Vary sensor noise across seeds | Compare temperature and PDE errors |
+| 2 Jan | Inspect selected points on the blade | Match surface coordinates and temperature to fixtures |
+| 3 Jan | Add an accessible palette | Match the legend and colour samples |
+| 4 Jan | Run a clean regression and finalize the review | Reproduce the results and check the offline viewer |

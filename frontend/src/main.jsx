@@ -2,22 +2,25 @@ import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Play,Pause,Download,Box,ChartNoAxesCombined,Activity,Thermometer,RotateCcw,Radio,ArrowUpRight} from 'lucide-react'
 import data from './data.json'
+import audit from '../../results/week3.json'
+import {constrained} from './thermal.js'
 import Blade from './Blade'
 import './style.css'
 
-const {times,stats,readings,probes}=data
+const {times,stats,readings}=data
+const curves=data.locations.map(p=>times.map(t=>constrained(p,t,audit)))
 const end=times.length-1
-function exportCSV(values,t){
+function exportCSV(values,t,hard){
   const rows=data.vertices.map((p,i)=>[...p,t,values[i]/10].join(','))
   const url=URL.createObjectURL(new Blob([['x,y,z,time_s,temperature_C',...rows].join('\n')],{type:'text/csv'}))
   const a=document.createElement('a')
   a.href=url
-  a.download='AeroTwin-'+t+'s.csv'
+  a.download='AeroTwin-'+(hard?'RBF-':'PINN-')+t+'s.csv'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 
-function Plot({probe,step}){
+function Plot({probe,step,probes}){
   const curve=probes[probe],obs=readings[probe]
   const low=Math.floor((Math.min(...curve,...obs)-3)/10)*10
   const high=Math.ceil((Math.max(...curve,...obs)+3)/10)*10
@@ -38,8 +41,16 @@ function Plot({probe,step}){
 function Evaluation(){
   const rows=[['Mean absolute error','mae_C'],['Root mean square error','rmse_C'],['95th percentile absolute error','p95_C'],['Largest absolute error','max_C'],['Heat residual RMS','residual_rms']]
   return <article className="card evaluation">
-    <div className="eyebrow">HELD-OUT TEST SET</div>
-    <h2>Physics loss reduced RMSE by {((1-stats.pinn.rmse_C/stats.baseline.rmse_C)*100).toFixed(1)}%</h2>
+    <div className="eyebrow">WEEK 3 · PHYSICS AUDIT</div>
+    <h2>Can the model predict inside an unseen region?</h2>
+    <p>The constrained network learned from {audit.initial} initial values and {audit.sensor_readings} synthetic readings outside the 60–85% span band. The test sampled {audit.metrics.count.toLocaleString('en-US')} new points inside it.</p>
+    <div className="auditline">
+      <div><small>Temperature RMSE</small><strong>{audit.metrics.rmse_C.toFixed(4)} °C</strong></div>
+      <div><small>Largest absolute heat residual</small><strong>{audit.metrics.max_abs_residual.toExponential(2)}</strong></div>
+    </div>
+    <p>The affine term and the diffusing Gaussian each satisfy the heat equation by construction. This result assumes a known diffusivity and a matching synthetic heat source profile. The mathematical identity applies to the continuous model. Mesh interpolation and rounding introduce display error.</p>
+    <h3>Original PINN benchmark</h3>
+    <h2 className="earlier">Physics loss reduced RMSE by {((1-stats.pinn.rmse_C/stats.baseline.rmse_C)*100).toFixed(1)}%</h2>
     <p>Both networks used the same 72 synthetic readings, 512 initial values and 1,024 boundary values. Only the PINN used the heat equation at 8,192 interior points.</p>
     <table><thead><tr><th>Metric</th><th>Baseline</th><th>PINN</th></tr></thead>
     <tbody>{rows.map(([label,k])=><tr key={k}><td>{label}</td>{[stats.baseline,stats.pinn].map((d,i)=><td key={i}>{k==='residual_rms'?d[k].toFixed(5):d[k].toFixed(2)+' °C'}</td>)}</tr>)}</tbody></table>
@@ -53,6 +64,9 @@ function App(){
   const [tab,setTab]=useState(0),[step,setStep]=useState(0),[run,setRun]=useState(false)
   const [probe,setProbe]=useState(5),[speed,setSpeed]=useState(1)
   const [live,setLive]=useState(null)
+  const [hard,setHard]=useState(true)
+  const probes=hard?curves:data.probes
+  const field=React.useMemo(()=>hard?data.vertices.map(p=>Math.round(10*constrained(p,times[step],audit))):null,[hard,step])
   useEffect(()=>{
     if(!run)return
     if(step===end){setRun(false);return}
@@ -60,25 +74,27 @@ function App(){
     return ()=>clearTimeout(id)
   },[step,run,speed])
   useEffect(()=>{
-    if(location.port!=='8765')return
+    if(hard||location.port!=='8765')return
     const ac=new AbortController()
     fetch('/api/field?seconds='+times[step],{signal:ac.signal}).then(r=>r.json()).then(v=>{
       if(!ac.signal.aborted&&v.length===data.vertices.length)setLive({step,v})
     }).catch(()=>setLive(null))
     return ()=>ac.abort()
-  },[step])
-  const online=live?.step===step
-  const values=online?live.v:data.values[step],t=times[step]
+  },[step,hard])
+  const online=!hard&&live?.step===step
+  const values=hard?field:online?live.v:data.values[step],t=times[step]
   const peak=Math.max(...values)/10,min=Math.min(...values)/10
   return <>
     <header><section className="bar">
       <div className="brand"><svg width="34" height="34" viewBox="0 0 40 40">{Array.from({length:9},(_,i)=><path key={i} transform={'rotate('+i*40+' 20 20)'} d="M20 15Q19 8 8 6Q13 1 19 1Q26 7 23 15Z" fill="#4be0cc"/>)}</svg>AeroTwin</div>
       <nav>{['Simulation','Evaluation'].map((v,i)=><button key={v} className={tab===i?'chosen':''} onClick={()=>{setTab(i);setRun(false)}}>{i?<ChartNoAxesCombined/>:<Box/>}{v}</button>)}</nav>
-      <div className="status"><i/>{online?'Local inference':'Model replay'}</div>
+      <div className="status"><i/>{hard?'Heat kernel':online?'Local inference':'Model replay'}</div>
     </section></header>
     <main><div className="head"><div><h1>{tab?'Model evaluation':'Turbine blade analysis'}</h1>
     <div className="sub">Transient heat conduction <span>/</span> Synthetic benchmark</div></div>
-    {!tab&&<button className="export" onClick={()=>exportCSV(values,t)}><Download/> Export CSV</button>}</div>
+    {!tab&&<div className="actions"><select aria-label="Temperature model" value={hard?'hard':'soft'} onChange={e=>setHard(e.target.value==='hard')}>
+      <option value="hard">Week 3 · Constrained</option><option value="soft">Original PINN</option>
+    </select><button className="export" onClick={()=>exportCSV(values,t,hard)}><Download/> Export CSV</button></div>}</div>
     {tab?<Evaluation/>:<div className="layout">
     <article className="card viewport"><Blade values={values} probe={probe}/>
     <div className="playback"><button className="play" title={run?'Pause':'Play'} onClick={()=>{if(step===end)setStep(0);setRun(!run)}}>{run?<Pause/>:<Play fill="currentColor"/>}</button>
@@ -95,10 +111,10 @@ function App(){
       </article>
       <article className="card panel sensor"><h3><Radio/>Sensor history<select aria-label="Sensor" value={probe} onChange={e=>setProbe(+e.target.value)}>{readings.map((_,i)=><option key={i} value={i}>S0{i+1}</option>)}</select></h3>
       <div className="pred"><strong>{probes[probe][step].toFixed(1)} <em>°C</em></strong>at {t.toFixed(1)} s</div>
-      <Plot probe={probe} step={step}/>
-      <div className="keys"><i/>PINN prediction<i/>Synthetic reading</div></article>
+      <Plot probes={probes} probe={probe} step={step}/>
+      <div className="keys"><i/>Prediction<i/>Synthetic reading</div></article>
     </aside></div>}
-    <footer><Activity size={15}/> {stats.mode==='forward'?'Forward':'Inverse'} PINN <span>/</span> {data.vertices.length.toLocaleString('en-US')} vertices <span>/</span> {(data.faces.length/3).toLocaleString('en-US')} triangles</footer>
+    <footer><Activity size={15}/> {hard?'Constrained RBF':'Original PINN'} <span>/</span> {data.vertices.length.toLocaleString('en-US')} vertices <span>/</span> {(data.faces.length/3).toLocaleString('en-US')} triangles</footer>
     </main>
   </>
 }

@@ -98,3 +98,15 @@ aside{display:flex}.layout{gap:14px}.stage{min-height:410px}.hint{display:none}.
 .pin span{font-size:10px;padding:5px}.pin.hot span{left:23px}.pin.hot:before{width:25px;transform:rotate(-55deg)}
 footer{font-size:10px;gap:4px}.evaluation{padding:16px}.evaluation table{font-size:12px}h2{font-size:21px}
 }
+.actions,.auditline{display:flex;align-items:center;gap:12px}
+.actions select{padding:10px}
+.auditline{flex-wrap:wrap;gap:26px 65px;margin:24px 0}
+.auditline strong{color:var(--cyan)}
+.evaluation h3{color:var(--cyan)}
+.evaluation .earlier{font-size:21px}
+@media(max-width:760px){
+.head{align-items:start;flex-direction:column;gap:16px}
+.actions{width:100%;justify-content:space-between}
+.actions select{padding:7px}
+.keys{font-size:11px}
+}

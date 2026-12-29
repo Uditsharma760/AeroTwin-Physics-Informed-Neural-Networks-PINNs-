@@ -1,6 +1,6 @@
 # Two-minute walkthrough
 
-1. Open demo/AeroTwin.html. Explain that the colour scale covers predicted surface temperature. The dataset is synthetic.
+1. Open demo/AeroTwin.html. Start with **Week 3 · Constrained** and open Evaluation to inspect the blind test. Then select **Original PINN** for the values below. Explain that the colour scale covers predicted surface temperature. The dataset is synthetic.
 2. Start at zero seconds. The hottest vertex reads 865.9 °C. S06 is nearby but reads 803.5 °C in the prediction. Compare its orange observations with the model curve.
 3. Drag to rotate. Toggle Mesh, reset the camera, select 4× and press Play. At 20 s the peak is 705.3 °C. Download a snapshot with Export CSV.
 4. Open Evaluation. Explain the 29.1% RMSE reduction using both models and the same test points. Acknowledge the maximum error.

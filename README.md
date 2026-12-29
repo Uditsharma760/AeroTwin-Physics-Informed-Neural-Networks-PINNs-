@@ -6,7 +6,11 @@ A CPU-trained physics-informed neural network (PINN) estimates temperature insid
 
 Double-click **demo/AeroTwin.html** in Chrome or Edge. No build, Python installation or internet connection is needed for replay. Drag the blade to rotate it. Use the scroll wheel or zoom buttons, the reset icon and the Mesh switch. Pick a sensor, change the playback speed and press Play. Export CSV saves all 5,472 vertices at the current time. Evaluation shows the held-out errors.
 
-The replay embeds 41 frames from the trained model. The optional local server recomputes the displayed field on request. The graph and probe coordinates always use the exported run. Rebuild the app whenever you replace a checkpoint.
+The default **Week 3 · Constrained** view computes the field in the browser from trained HeatRBF weights. Choose **Original PINN** to replay the 41 exported frames or request local inference from the optional server. Rebuild after changing weights or exported data.
+
+## Week 3
+
+Read the [mathematical proof](docs/Physics-audit.md) and [review draft and daily plan](docs/Week-3.md). With dependencies installed, run `python -m aerotwin.audit` to refit and check the constrained model. Run `node --test frontend/thermal.test.mjs` from the repository root to check the legend and both models across every exported time.
 
 ## Run from source
 
@@ -23,7 +27,7 @@ cd ..
 .\.venv\Scripts\python.exe -m aerotwin.serve
 ```
 
-Visit http://127.0.0.1:8765 and look for **Local inference**. Press Ctrl+C to stop. For macOS or Linux, create the environment with `python3 -m venv .venv`, use `.venv/bin/python` instead of the Windows interpreter and use `npm` in place of `npm.cmd`. For a UI development server run `npm run dev` in frontend.
+Visit http://127.0.0.1:8765 and select **Original PINN** to check for **Local inference**. Press Ctrl+C to stop. For macOS or Linux, create the environment with `python3 -m venv .venv`, use `.venv/bin/python` instead of the Windows interpreter and use `npm` in place of `npm.cmd`. For a UI development server run `npm run dev` in frontend.
 
 ## Reproduce the experiment
 
@@ -74,5 +78,5 @@ The auxiliary fluid network solves a separate unsteady Taylor–Green vortex ben
 - aerotwin/domain.py defines the blade, reference solution and probes. sample.py produces a reproducible CSV.
 - aerotwin/model.py, train.py and fluid.py contain the scientific code. export.py and serve.py connect it to the UI.
 - results/ stores training history, sensor values, checkpoints, test predictions and run summaries.
-- docs/ contains the report and separate week 1 and week 2 drafts. Review and personalize them before any submission.
+- docs/ contains the audit and weekly drafts. Review and personalize them before any submission.
 - tests/ checks both equations, gradients, mesh closure, samples, the checkpoint and the dashboard.

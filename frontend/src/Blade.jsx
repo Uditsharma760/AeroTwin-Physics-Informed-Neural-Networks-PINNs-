@@ -4,17 +4,11 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {RotateCcw,Grid3X3,Plus,Minus,Move3d} from 'lucide-react'
 import data from './data.json'
 
-const palette=['#4431cd','#176bff','#00bdff','#0ce3ca','#b8ee5a','#ffb61f','#ff5924','#d71640']
-const stops=palette.map(c=>new T.Color(c))
+import {palette,ticks,rgb,colorAt,vertexShader,fragmentShader} from './thermal.js'
 const world=([x,y,z])=>new T.Vector3(x-.03,z-.5,.04-y)
-function paint(v,c){
-  const f=T.MathUtils.clamp((v-380)/500,0,1)*7
-  const i=Math.min(6,Math.floor(f))
-  return c.copy(stops[i]).lerp(stops[i+1],f-i)
-}
 
 // Use the same camera and triangles when hardware rendering is unavailable.
-function fallback(ctx,cam,colors,wire){
+function fallback(ctx,cam,temps,wire){
   const {width:w,height:h}=ctx.canvas
   ctx.clearRect(0,0,w,h)
   const pts=data.vertices.map(a=>{
@@ -26,13 +20,13 @@ function fallback(ctx,cam,colors,wire){
     const [a,b,c]=data.faces.slice(i,i+3)
     triangles.push([a,b,c,pts[a][2]+pts[b][2]+pts[c][2]])
   }
-  const col=new T.Color()
+
   triangles.sort((a,b)=>b[3]-a[3]).forEach(([a,b,c])=>{
     ctx.beginPath()
     ctx.moveTo(pts[a][0],pts[a][1])
     for(const i of [b,c])ctx.lineTo(pts[i][0],pts[i][1])
     ctx.closePath()
-    ctx.fillStyle=col.fromBufferAttribute(colors,a).getStyle()
+    ctx.fillStyle='rgb('+colorAt((temps.getX(a)+temps.getX(b)+temps.getX(c))/3).join(',')+')'
     ctx.strokeStyle=wire?'#14273f88':ctx.fillStyle
     ctx.fill()
     ctx.stroke()
@@ -41,7 +35,8 @@ function fallback(ctx,cam,colors,wire){
 
 export default function Blade({values,probe}){
   const mount=useRef(),api=useRef(),label=useRef(),marker=useRef()
-  const [wire,setWire]=useState(true)
+  const [wire,setWire]=useState(false)
+  const [approx,setApprox]=useState(false)
   const high=Math.max(...values)
   const index=values.indexOf(high)
   useEffect(()=>{
@@ -53,6 +48,7 @@ export default function Blade({values,probe}){
     const canvas=document.createElement('canvas')
     const gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
     const renderer=gl?new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}):null
+    setApprox(!gl)
     const ctx=gl?null:canvas.getContext('2d')
     host.appendChild(canvas)
     const controls=new OrbitControls(cam,canvas)
@@ -62,9 +58,13 @@ export default function Blade({values,probe}){
     controls.saveState()
     const geo=new T.BufferGeometry().setFromPoints(data.vertices.map(world))
     geo.setIndex(data.faces)
-    const colors=new T.BufferAttribute(new Float32Array(data.vertices.length*3),3)
-    geo.setAttribute('color',colors)
-    const solid=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})
+    const temps=new T.BufferAttribute(new Float32Array(data.vertices.length),1)
+    geo.setAttribute('temperature',temps)
+    const solid=new T.ShaderMaterial({
+      vertexShader,fragmentShader,
+      uniforms:{ramp:{value:rgb.map(v=>new T.Vector3(...v).divideScalar(255))}},
+      side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1
+    })
     const grid=new T.MeshBasicMaterial({wireframe:true,transparent:true,opacity:.145,color:0x06142a})
     const overlay=new T.Mesh(geo,grid)
     scene.add(new T.Mesh(geo,solid),overlay)
@@ -77,7 +77,7 @@ export default function Blade({values,probe}){
     function render(){
       cam.updateMatrixWorld()
       if(renderer)renderer.render(scene,cam)
-      else fallback(ctx,cam,colors,overlay.visible)
+      else fallback(ctx,cam,temps,overlay.visible)
       position(label.current,data.vertices[peak])
       position(marker.current,data.locations[sensor])
     }
@@ -100,9 +100,8 @@ export default function Blade({values,probe}){
       zoom(factor){cam.position.setLength(T.MathUtils.clamp(cam.position.length()*factor,.85,5));controls.update();render()},
       update(field,i,s,visible){
         peak=i;sensor=s;overlay.visible=visible
-        const c=new T.Color()
-        field.forEach((v,k)=>{paint(v/10,c);colors.setXYZ(k,c.r,c.g,c.b)})
-        colors.needsUpdate=true
+        field.forEach((v,k)=>temps.setX(k,v/10))
+        temps.needsUpdate=true
         render()
       }
     }
@@ -114,7 +113,7 @@ export default function Blade({values,probe}){
     <div className="mount" ref={mount} aria-label="3D blade, drag to rotate"/>
     <div className="pin hot" ref={label}><span>Peak {(high/10).toFixed(1)} °C</span></div>
     <div className="pin probe" ref={marker}><span>S0{probe+1}</span></div>
-    <div className="topline"><span className="eyebrow"><Move3d size={17}/> SURFACE TEMPERATURE</span>
+    <div className="topline"><span className="eyebrow"><Move3d size={17}/> {approx?'FACE AVERAGES · °C':'SURFACE TEMPERATURE'}</span>
     <button className={wire?'active':''} aria-pressed={wire} onClick={()=>setWire(!wire)}><Grid3X3 size={15}/>Mesh</button></div>
     <div className="tools">
       <button title="Zoom in" onClick={()=>api.current.zoom(.85)}><Plus/></button>
@@ -122,7 +121,7 @@ export default function Blade({values,probe}){
       <button title="Reset view" onClick={()=>api.current.reset()}><RotateCcw/></button>
     </div>
     <div className="legend"><div style={{background:'linear-gradient(90deg,'+palette.join(',')+')'}}/>
-    <section>{[380,505,630,755,880].map(v=><span key={v}>{v}</span>)}<b>°C</b></section></div>
+    <section>{ticks.map(v=><span key={v}>{v}</span>)}<b>°C</b></section></div>
     <div className="hint">Drag to rotate · Scroll to zoom</div>
   </div>
 }
