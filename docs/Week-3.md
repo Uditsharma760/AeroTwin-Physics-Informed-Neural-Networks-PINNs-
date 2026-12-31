@@ -6,6 +6,8 @@ I trained a constrained heat model using 585 initial samples and 54 noisy synthe
 
 I independently checked the heat equation using centred finite differences at 3,277 held-out points. Halving the step size three times reduced the RMS residual from 2.37 × 10⁻⁵ to 3.71 × 10⁻⁷, consistent with second-order convergence.
 
+For the saved baseline, the highest sampled absolute temperature error is 0.11842 °C at 73.81% span and 0.306 s. I also repeated the fit across four synthetic sensor-noise levels (0, 1.5, 3 and 6 °C standard deviation) and five sensor seeds. The mean held-out RMSE was 0.00001, 0.04553, 0.09107 and 0.18218 °C respectively, while every fitted model had a maximum normalized residual below 10⁻¹⁰. These are controlled synthetic experiments, not field validation. [Trial-level results](../results/noise-robustness.json).
+
 The viewer computes predictions at 5,472 vertices. WebGL interpolates temperature across each triangle before mapping it to a fixed 380–880 °C colour scale. The legend uses the same eight colours. A fallback without WebGL uses a single average colour per face. Tests check all 41 frames for out-of-range values in both models.
 
 [Derivation and limits](Physics-audit.md) · [Learned weights and metrics](../results/week3.json) · [Colour tests](../frontend/thermal.test.mjs)
@@ -16,8 +18,8 @@ The viewer computes predictions at 5,472 vertices. WebGL interpolates temperatur
 | --- | --- | --- |
 | 29 Dec 2026 | Train HeatRBF, prove the identity and connect the heatmap | Blind residual, temperature error and frame coverage |
 | 30 Dec | Independently approximate the PDE derivatives | Step-size convergence |
-| 31 Dec | Break down errors by time and span | Locate the worst prediction |
-| 1 Jan 2027 | Vary sensor noise across seeds | Compare temperature and PDE errors |
+| 31 Dec | Break down errors by time and span (completed 1 Jan) | Locate the worst sampled prediction |
+| 1 Jan 2027 | Vary sensor noise across seeds (completed) | Compare temperature and PDE errors |
 | 2 Jan | Inspect selected points on the blade | Match surface coordinates and temperature to fixtures |
 | 3 Jan | Add an accessible palette | Match the legend and colour samples |
 | 4 Jan | Run a clean regression and finalize the review | Reproduce the results and check the offline viewer |

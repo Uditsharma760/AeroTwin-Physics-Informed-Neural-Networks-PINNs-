@@ -1,0 +1,355 @@
+{
+  "audit_count": 4096,
+  "band": [
+    0.6,
+    0.85
+  ],
+  "audit_seed": 302,
+  "initial_seed": 301,
+  "sensor_seeds": [
+    43,
+    44,
+    45,
+    46,
+    47
+  ],
+  "baseline": {
+    "overall": {
+      "count": 4096,
+      "bias_C": -0.014565710096718766,
+      "rmse_C": 0.03873778006247254,
+      "max_abs_error_C": 0.11842278630957992
+    },
+    "by_span": [
+      {
+        "lower": 0.6,
+        "upper": 0.65,
+        "count": 814,
+        "bias_C": -0.01850056101803965,
+        "rmse_C": 0.03776520060621377,
+        "max_abs_error_C": 0.10180237312240603
+      },
+      {
+        "lower": 0.65,
+        "upper": 0.7,
+        "count": 786,
+        "bias_C": -0.015241348442055762,
+        "rmse_C": 0.038542272624542906,
+        "max_abs_error_C": 0.11295136944289297
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.75,
+        "count": 805,
+        "bias_C": -0.0167090156984366,
+        "rmse_C": 0.040166998224676155,
+        "max_abs_error_C": 0.11842278630957992
+      },
+      {
+        "lower": 0.75,
+        "upper": 0.8,
+        "count": 820,
+        "bias_C": -0.011504261397192324,
+        "rmse_C": 0.037920817050062894,
+        "max_abs_error_C": 0.0975754291036579
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.85,
+        "count": 871,
+        "bias_C": -0.011179954109162787,
+        "rmse_C": 0.0392239638296885,
+        "max_abs_error_C": 0.0837987194088341
+      }
+    ],
+    "by_time_seconds": [
+      {
+        "lower": 0.0,
+        "upper": 5.0,
+        "count": 1021,
+        "bias_C": -0.02532663286114627,
+        "rmse_C": 0.04172532256596027,
+        "max_abs_error_C": 0.11842278630957992
+      },
+      {
+        "lower": 5.0,
+        "upper": 10.0,
+        "count": 1051,
+        "bias_C": -0.014048985113369076,
+        "rmse_C": 0.036818584770727254,
+        "max_abs_error_C": 0.0704787649951355
+      },
+      {
+        "lower": 10.0,
+        "upper": 15.0,
+        "count": 1012,
+        "bias_C": -0.010830299227416388,
+        "rmse_C": 0.0377644806678302,
+        "max_abs_error_C": 0.07128627937882936
+      },
+      {
+        "lower": 15.0,
+        "upper": 20.0,
+        "count": 1012,
+        "bias_C": -0.007981136593511299,
+        "rmse_C": 0.038511635785825275,
+        "max_abs_error_C": 0.0732640992319733
+      }
+    ],
+    "worst_point": {
+      "x": -0.13820204795990518,
+      "y": -0.030112609883215836,
+      "span": 0.7381113129277391,
+      "time_seconds": 0.3060834271732493,
+      "reference_C": 828.5042439194473,
+      "prediction_C": 828.3858211331377,
+      "signed_error_C": -0.11842278630957992
+    }
+  },
+  "noise_sweep": [
+    {
+      "noise_std_C": 0.0,
+      "mean_rmse_C": 1.334540609093359e-05,
+      "std_rmse_C": 1.6940658945086007e-21,
+      "min_rmse_C": 1.3345406090933589e-05,
+      "max_rmse_C": 1.3345406090933589e-05,
+      "worst_max_abs_error_C": 4.963951588665694e-05,
+      "worst_max_abs_residual": 3.3306690738754696e-16,
+      "trials": [
+        {
+          "sensor_seed": 43,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.661723674918707e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 1.3345406090933589e-05,
+          "max_abs_error_C": 4.963951588665694e-05
+        },
+        {
+          "sensor_seed": 44,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.661723674918707e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 1.3345406090933589e-05,
+          "max_abs_error_C": 4.963951588665694e-05
+        },
+        {
+          "sensor_seed": 45,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.661723674918707e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 1.3345406090933589e-05,
+          "max_abs_error_C": 4.963951588665694e-05
+        },
+        {
+          "sensor_seed": 46,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.661723674918707e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 1.3345406090933589e-05,
+          "max_abs_error_C": 4.963951588665694e-05
+        },
+        {
+          "sensor_seed": 47,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.661723674918707e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 1.3345406090933589e-05,
+          "max_abs_error_C": 4.963951588665694e-05
+        }
+      ]
+    },
+    {
+      "noise_std_C": 1.5,
+      "mean_rmse_C": 0.04553147100111771,
+      "std_rmse_C": 0.011653743853039352,
+      "min_rmse_C": 0.03345313943210178,
+      "max_rmse_C": 0.06737083546350235,
+      "worst_max_abs_error_C": 0.19261035137718707,
+      "worst_max_abs_residual": 4.440892098500626e-16,
+      "trials": [
+        {
+          "sensor_seed": 43,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.6892321684989296e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.03873778006247254,
+          "max_abs_error_C": 0.11842278630957992
+        },
+        {
+          "sensor_seed": 44,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.763902965777111e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.04572827609340783,
+          "max_abs_error_C": 0.17933229545763485
+        },
+        {
+          "sensor_seed": 45,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.5741473791515634e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.06737083546350235,
+          "max_abs_error_C": 0.14568546908824698
+        },
+        {
+          "sensor_seed": 46,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.643218408990076e-17,
+          "max_abs_residual": 4.440892098500626e-16,
+          "rmse_C": 0.042367323954104,
+          "max_abs_error_C": 0.19261035137718707
+        },
+        {
+          "sensor_seed": 47,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.782512001685341e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.03345313943210178,
+          "max_abs_error_C": 0.15166531052762666
+        }
+      ]
+    },
+    {
+      "noise_std_C": 3.0,
+      "mean_rmse_C": 0.0910716833154972,
+      "std_rmse_C": 0.023294208297040278,
+      "min_rmse_C": 0.06703769206659238,
+      "max_rmse_C": 0.13478185813856408,
+      "worst_max_abs_error_C": 0.384799112751133,
+      "worst_max_abs_residual": 3.3306690738754696e-16,
+      "trials": [
+        {
+          "sensor_seed": 43,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.6361818411300415e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.07753344567778817,
+          "max_abs_error_C": 0.23719422920898126
+        },
+        {
+          "sensor_seed": 44,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.576566333254275e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.09137669271381504,
+          "max_abs_error_C": 0.3586289643055518
+        },
+        {
+          "sensor_seed": 45,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.607239529131607e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.13478185813856408,
+          "max_abs_error_C": 0.2915507641530757
+        },
+        {
+          "sensor_seed": 46,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.494107105569874e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.08462872798072626,
+          "max_abs_error_C": 0.384799112751133
+        },
+        {
+          "sensor_seed": 47,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.573038583789291e-17,
+          "max_abs_residual": 2.7755575615628914e-16,
+          "rmse_C": 0.06703769206659238,
+          "max_abs_error_C": 0.3042577158960391
+        }
+      ]
+    },
+    {
+      "noise_std_C": 6.0,
+      "mean_rmse_C": 0.18217651056641831,
+      "std_rmse_C": 0.04651826572311103,
+      "min_rmse_C": 0.13467802204304105,
+      "max_rmse_C": 0.269700165269978,
+      "worst_max_abs_error_C": 0.7678027009773158,
+      "worst_max_abs_residual": 3.3306690738754696e-16,
+      "trials": [
+        {
+          "sensor_seed": 43,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.679917337757996e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.15526454332898537,
+          "max_abs_error_C": 0.47572547375823726
+        },
+        {
+          "sensor_seed": 44,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.698371333867632e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.18243961456776736,
+          "max_abs_error_C": 0.7171028913204314
+        },
+        {
+          "sensor_seed": 45,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.6801624306028123e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.269700165269978,
+          "max_abs_error_C": 0.5838462671308997
+        },
+        {
+          "sensor_seed": 46,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.671824469710309e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.16880020762231973,
+          "max_abs_error_C": 0.7678027009773158
+        },
+        {
+          "sensor_seed": 47,
+          "initial": 585,
+          "probes": 54,
+          "count": 4096,
+          "rms_residual": 4.6547841151701534e-17,
+          "max_abs_residual": 3.3306690738754696e-16,
+          "rmse_C": 0.13467802204304105,
+          "max_abs_error_C": 0.612283513529599
+        }
+      ]
+    }
+  ]
+}

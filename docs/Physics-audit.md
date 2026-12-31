@@ -65,3 +65,35 @@ For each centre, the time derivative uses the difference of the two time samples
 | 0.0005 | 3.70990e-7 | 1.99201e-6 | 1.99999 |
 
 Halving the step reduced RMS residual by about four each time, consistent with second-order truncation error. This is an independent numerical check of the derivatives on the interior subset. The analytical proof above establishes the continuous identity. The [regression tests](../tests/test_finite_difference.py) also check a quadratic solution with known derivatives and detect a deliberately added time drift of $0.1t$.
+
+## Error distribution and sensor-noise sweep · 1 January 2027
+
+Reproduce with `python -m aerotwin.robustness`. The complete [machine-readable report](../results/noise-robustness.json) retains individual trials, bins and worst-point coordinates. For the saved baseline, all 4,096 withheld points are partitioned into five equal span intervals and four equal time intervals. Bins are left-closed/right-open, except the last includes both endpoints.
+
+| Span interval | Points | Temperature RMSE (°C) |
+| --- | ---: | ---: |
+| 60–65% | 814 | 0.03777 |
+| 65–70% | 786 | 0.03854 |
+| 70–75% | 805 | 0.04017 |
+| 75–80% | 820 | 0.03792 |
+| 80–85% | 871 | 0.03922 |
+
+| Time interval | Points | Temperature RMSE (°C) |
+| --- | ---: | ---: |
+| 0–5 s | 1021 | 0.04173 |
+| 5–10 s | 1051 | 0.03682 |
+| 10–15 s | 1012 | 0.03776 |
+| 15–20 s | 1012 | 0.03851 |
+
+The largest absolute baseline error, 0.11842 °C, occurs at 73.81% span and 0.306 s. The prediction is 828.386 °C versus 828.504 °C in the synthetic reference. This is the largest sampled error, not a continuous-domain bound.
+
+To isolate the effect of measurement noise, the experiment holds the 585 initial samples, 54 retained probe coordinates, initialization, and 4,096 held-out audit points fixed. Each noise level uses seeds 43–47 for Gaussian perturbations of the probe temperatures only. Seed-matched draws across noise levels make the comparisons paired. The initial targets remain exact and the withheld span remains excluded from fitting.
+
+| Sensor noise SD (°C) | Mean test RMSE (°C) | RMSE range (°C) | Largest normalized PDE residual |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.00001 | 0.00001–0.00001 | 3.33e-16 |
+| 1.5 | 0.04553 | 0.03345–0.06737 | 4.44e-16 |
+| 3 | 0.09107 | 0.06704–0.13478 | 3.33e-16 |
+| 6 | 0.18218 | 0.13468–0.26970 | 3.33e-16 |
+
+Across these 20 fits, mean temperature RMSE approximately doubles as nonzero sensor noise doubles, while the constrained PDE remains satisfied to floating-point accuracy. The zero-noise fits repeat the same data; their tiny residual temperature error reflects numerical optimization. The other five-seed ranges describe this controlled experiment and are not confidence intervals. This benchmark assumes a matched synthetic model family, independent Gaussian sensor noise and exact initial values; it is not evidence of robustness to real-world sensor bias, misplacement, boundary uncertainty or model mismatch.

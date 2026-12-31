@@ -15,13 +15,13 @@ def blind(q):
     return (q[:, 2] >= BAND[0]) & (q[:, 2] <= BAND[1])
 
 
-def training_set():
+def training_set(noise_C=1.5, sensor_seed=43):
     """Mask before generating initial labels. No collocation or boundary data."""
     rng = np.random.default_rng(SEED)
     initial = sample(rng, 768, 'initial')
     initial = initial[~blind(initial)]
     # Same synthetic probe observations as the original experiment.
-    obs, readings = sensors(np.random.default_rng(43))
+    obs, readings = sensors(np.random.default_rng(sensor_seed), noise_C=noise_C)
     mask = ~blind(obs)
     q = np.vstack([initial, obs[mask]])
     y = np.vstack([exact(initial), readings[mask]])
@@ -53,8 +53,8 @@ class HeatRBF(torch.nn.Module):
         return ramp + self.amplitude*(w0/w).pow(1.5)*(-r2/w).exp()
 
 
-def fit():
-    rows, targets, count = training_set()
+def fit(noise_C=1.5, sensor_seed=43):
+    rows, targets, count = training_set(noise_C, sensor_seed)
     x, y = torch.from_numpy(rows), torch.from_numpy(targets)
     net = HeatRBF()
     optimizer = torch.optim.LBFGS(net.parameters(), max_iter=500, line_search_fn='strong_wolfe',

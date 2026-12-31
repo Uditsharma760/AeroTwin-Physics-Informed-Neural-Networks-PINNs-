@@ -59,8 +59,11 @@ def mesh(n=48, levels=56):
     return a.reshape(-1,3),np.array(tri)
 
 
-def sensors(rng):
+def sensors(rng, noise_C=1.5):
+    """Synthetic observations with independent Gaussian noise in degrees Celsius."""
+    if not np.isfinite(noise_C) or noise_C < 0:
+        raise ValueError("noise_C must be finite and non-negative")
     xyz = blade([.03,.27,.62,.9,.15,.42,.8,.34],[1,-1,1,-1,-1,1,-1,1],
                 [.12,.32,.42,.57,.72,.81,.93,.97])
     q = np.column_stack((np.repeat(xyz,9,axis=0),np.tile(np.linspace(0,1,9),8)))
-    return q, exact(q)+rng.normal(0,1.5/SCALE,(len(q),1))
+    return q, exact(q)+rng.normal(0,noise_C/SCALE,(len(q),1))
