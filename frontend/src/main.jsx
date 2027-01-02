@@ -1,10 +1,11 @@
 import React,{useState,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Play,Pause,Download,Box,ChartNoAxesCombined,Activity,Thermometer,RotateCcw,Radio,ArrowUpRight} from 'lucide-react'
+import {Play,Pause,Download,Box,ChartNoAxesCombined,Activity,Thermometer,RotateCcw,Radio,ArrowUpRight,Crosshair,X} from 'lucide-react'
 import data from './data.json'
 import audit from '../../results/week3.json'
 import {constrained} from './thermal.js'
 import Blade from './Blade'
+import {sampleSurface,vertexSelection} from './inspection.js'
 import './style.css'
 
 const {times,stats,readings}=data
@@ -60,11 +61,33 @@ function Evaluation(){
   </article>
 }
 
+function Inspection({sample,seconds,onPeak,onClear}){
+  return <section className="inspection-panel" aria-label="Surface inspection">
+    <div className="inspection-heading">
+      <h3><Crosshair/>Surface inspection</h3>
+      <div className="inspection-actions">
+        <button onClick={onPeak}>Inspect peak</button>
+        <button onClick={onClear} disabled={!sample}><X size={14}/>Clear</button>
+      </div>
+    </div>
+    {sample?<div className="inspection-reading">
+      <div><small>Interpolated temperature · {seconds.toFixed(1)} s</small>
+        <strong data-testid="inspection-temperature">{sample.temperature.toFixed(1)} <em>°C</em></strong></div>
+      <div className="inspection-coordinates" data-testid="inspection-coordinates">
+        {['x','y','z'].map((axis,i)=><span key={axis}><small>{axis}</small><b>{sample.point[i].toFixed(4)}</b></span>)}
+        <span><small>Span</small><b>{(sample.point[2]*100).toFixed(1)}%</b></span>
+      </div>
+    </div>:<p>Click or tap the blade to inspect any visible surface point.</p>}
+    {sample&&<small className="inspection-note">Normalized coordinates · Linear interpolation of the current mesh values</small>}
+  </section>
+}
+
 function App(){
   const [tab,setTab]=useState(0),[step,setStep]=useState(0),[run,setRun]=useState(false)
   const [probe,setProbe]=useState(5),[speed,setSpeed]=useState(1)
   const [live,setLive]=useState(null)
   const [hard,setHard]=useState(true)
+  const [selection,setSelection]=useState(null)
   const probes=hard?curves:data.probes
   const field=React.useMemo(()=>hard?data.vertices.map(p=>Math.round(10*constrained(p,times[step],audit))):null,[hard,step])
   useEffect(()=>{
@@ -84,6 +107,7 @@ function App(){
   const online=!hard&&live?.step===step
   const values=hard?field:online?live.v:data.values[step],t=times[step]
   const peak=Math.max(...values)/10,min=Math.min(...values)/10
+  const sample=selection?sampleSurface(data,selection,values):null
   return <>
     <header><section className="bar">
       <div className="brand"><svg width="34" height="34" viewBox="0 0 40 40">{Array.from({length:9},(_,i)=><path key={i} transform={'rotate('+i*40+' 20 20)'} d="M20 15Q19 8 8 6Q13 1 19 1Q26 7 23 15Z" fill="#4be0cc"/>)}</svg>AeroTwin</div>
@@ -96,11 +120,12 @@ function App(){
       <option value="hard">Week 3 · Constrained</option><option value="soft">Original PINN</option>
     </select><button className="export" onClick={()=>exportCSV(values,t,hard)}><Download/> Export CSV</button></div>}</div>
     {tab?<Evaluation/>:<div className="layout">
-    <article className="card viewport"><Blade values={values} probe={probe}/>
+    <article className="card viewport"><Blade values={values} probe={probe} selectedPoint={sample?.point??null} onSelect={setSelection}/>
     <div className="playback"><button className="play" title={run?'Pause':'Play'} onClick={()=>{if(step===end)setStep(0);setRun(!run)}}>{run?<Pause/>:<Play fill="currentColor"/>}</button>
     <button title="Rewind" onClick={()=>{setStep(0);setRun(false)}}><RotateCcw/></button>
     <b>{t.toFixed(1)} s</b><input aria-label="Time" type="range" min="0" max={end} value={step} onChange={e=>{setRun(false);setStep(+e.target.value)}} style={{'--at':step/end*100+'%'}}/>
     <span>20 s</span><select aria-label="Speed" value={speed} onChange={e=>setSpeed(+e.target.value)}>{[.5,1,2,4].map(v=><option key={v} value={v}>{v}×</option>)}</select></div>
+    <Inspection sample={sample} seconds={t} onPeak={()=>setSelection(vertexSelection(values.indexOf(Math.max(...values))))} onClear={()=>setSelection(null)}/>
     </article>
     <aside>
       <article className="card panel"><h3><Thermometer/>Thermal overview</h3>

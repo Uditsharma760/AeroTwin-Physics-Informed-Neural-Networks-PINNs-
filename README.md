@@ -4,13 +4,13 @@ A CPU-trained physics-informed neural network (PINN) estimates temperature insid
 
 ## Open the demonstration
 
-Double-click **demo/AeroTwin.html** in Chrome or Edge. No build, Python installation or internet connection is needed for replay. Drag the blade to rotate it. Use the scroll wheel or zoom buttons, the reset icon and the Mesh switch. Pick a sensor, change the playback speed and press Play. Export CSV saves all 5,472 vertices at the current time. Evaluation shows the held-out errors.
+Double-click **demo/AeroTwin.html** in Chrome or Edge. No build, Python installation or internet connection is needed for replay. Click or tap the blade to inspect its interpolated surface temperature and normalized coordinates; use Inspect peak for keyboard-accessible selection. Drag the blade to rotate it. Use the scroll wheel or zoom buttons, the reset icon and the Mesh switch. Pick a sensor, change the playback speed and press Play. Export CSV saves all 5,472 vertices at the current time. Evaluation shows the held-out errors.
 
 The default **Week 3 · Constrained** view computes the field in the browser from trained HeatRBF weights. Choose **Original PINN** to replay the 41 exported frames or request local inference from the optional server. Rebuild after changing weights or exported data.
 
 ## Week 3
 
-Read the [mathematical proof](docs/Physics-audit.md) and [review draft and daily plan](docs/Week-3.md). With dependencies installed, run `python -m aerotwin.audit` to refit and check the constrained model. Run `node --test frontend/thermal.test.mjs` from the repository root to check the legend and both models across every exported time.
+Read the [mathematical proof](docs/Physics-audit.md) and [review draft and daily plan](docs/Week-3.md). With dependencies installed, run `python -m aerotwin.audit` to refit and check the constrained model. Run `python -m aerotwin.robustness` for the synthetic noise sweep. Run `node --test frontend/*.test.mjs` from the repository root to check the legend, both models across every exported time, and surface-inspection fixtures.
 
 ## Run from source
 

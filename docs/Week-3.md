@@ -12,6 +12,8 @@ The viewer computes predictions at 5,472 vertices. WebGL interpolates temperatur
 
 [Derivation and limits](Physics-audit.md) · [Learned weights and metrics](../results/week3.json) · [Colour tests](../frontend/thermal.test.mjs)
 
+The surface inspector picks the nearest triangle hit by a camera ray and uses its barycentric weights to calculate normalized coordinates and temperature from the displayed vertex values. Its selection remains fixed in model coordinates during time playback and model switching. Three independent numerical fixtures, including an end cap, validate the interpolated coordinates and temperature for both models. The 2D fallback still displays face-average colours; its point readout uses the same linear interpolation, not a pixel colour lookup.
+
 ## Development plan
 
 | Date | Work | Check |
@@ -20,6 +22,6 @@ The viewer computes predictions at 5,472 vertices. WebGL interpolates temperatur
 | 30 Dec | Independently approximate the PDE derivatives | Step-size convergence |
 | 31 Dec | Break down errors by time and span (completed 1 Jan) | Locate the worst sampled prediction |
 | 1 Jan 2027 | Vary sensor noise across seeds (completed) | Compare temperature and PDE errors |
-| 2 Jan | Inspect selected points on the blade | Match surface coordinates and temperature to fixtures |
+| 2 Jan | Inspect selected points on the blade (completed) | Match surface coordinates and temperature to fixtures |
 | 3 Jan | Add an accessible palette | Match the legend and colour samples |
 | 4 Jan | Run a clean regression and finalize the review | Reproduce the results and check the offline viewer |
